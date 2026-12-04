@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict skua7exHvGcIBpPWnrVCuQCKouDkHsiNekbspU3zXIEdHQY1EUWfOLrEIqfs5V1
+\restrict TgzPjT7WONfFW7XsalnPXlRr2aQo549AVunhNfqdfzmNN1hQYLukehd70Mapogq
 
 -- Dumped from database version 16.15 (Debian 16.15-1.pgdg13+2)
 -- Dumped by pg_dump version 16.15 (Debian 16.15-1.pgdg13+2)
@@ -84,7 +84,9 @@ CREATE TABLE public.charts (
     y_axis_field text,
     color text,
     organization_id uuid NOT NULL,
-    refresh_interval integer
+    refresh_interval integer,
+    min_limit double precision,
+    max_limit double precision
 );
 
 
@@ -190,6 +192,8 @@ d1ea36c7-f193-4103-a10e-f5b8b5915017	admin-9@example.com	FAILED	::1	2026-11-15 2
 32a46715-ee20-4c5d-93d7-e4b013934d82	admin-9@example.com	FAILED	::1	2026-11-15 21:30:26.830338+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 f98905fb-e09e-472d-bbe0-70b44b89da62	admin-9@example.com	FAILED	::1	2026-11-15 21:30:28.920814+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 42f166d6-c64d-4a0f-8333-13cf07a4b815	admin-9@example.com	LOCKED_OUT	::1	2026-11-15 21:30:30.927216+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+8c0fc731-28fb-4336-8d43-87fbb2052e93	admin-user-1@example.com	SUCCESS	::1	2026-12-04 07:56:53.591205+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+86f73c26-798d-4776-9018-6e4cd99ee2a5	admin-user-1@example.com	SUCCESS	::1	2026-12-04 08:11:23.267755+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 \.
 
 
@@ -197,9 +201,9 @@ f98905fb-e09e-472d-bbe0-70b44b89da62	admin-9@example.com	FAILED	::1	2026-11-15 2
 -- Data for Name: charts; Type: TABLE DATA; Schema: public; Owner: admin
 --
 
-COPY public.charts (id, dashboard_id, source_ids, section, title, type, x_axis_field, y_axis_field, color, organization_id, refresh_interval) FROM stdin;
-01a1d6c0-881e-77a3-b7c7-4b78f1a1a713	01a1c49f-f7d9-7618-b2cb-d287dd0cc028	["01a1d6bf-5d7e-720f-96f9-05462aae9618"]	Загальний	Новий графік	pie	month	revenue	{"01a1d6bf-5d7e-720f-96f9-05462aae9618":"#1890ff"}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	10
-01a1d6c3-7194-7306-8505-3e4d4624ddd2	01a1c49f-f7d9-7618-b2cb-d287dd0cc028	["01a1d6c1-bee1-701a-8422-5ff55ecc8acd"]	Загальний	Новий графік	{"01a1d6c1-bee1-701a-8422-5ff55ecc8acd":"area","01a1d6bf-5d7e-720f-96f9-05462aae9618":"bar"}	Місяць	Дохід	{"01a1d6c1-bee1-701a-8422-5ff55ecc8acd":"#1890ff","01a1d6bf-5d7e-720f-96f9-05462aae9618":"#52c41a"}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	30
+COPY public.charts (id, dashboard_id, source_ids, section, title, type, x_axis_field, y_axis_field, color, organization_id, refresh_interval, min_limit, max_limit) FROM stdin;
+01a1d6c0-881e-77a3-b7c7-4b78f1a1a713	01a1c49f-f7d9-7618-b2cb-d287dd0cc028	["01a1d6bf-5d7e-720f-96f9-05462aae9618"]	Загальний	Новий графік	pie	month	revenue	{"01a1d6bf-5d7e-720f-96f9-05462aae9618":"#1890ff"}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	10	\N	\N
+01a1d6c3-7194-7306-8505-3e4d4624ddd2	01a1c49f-f7d9-7618-b2cb-d287dd0cc028	["01a1d6c1-bee1-701a-8422-5ff55ecc8acd"]	Загальний	Новий графік	{"01a1d6c1-bee1-701a-8422-5ff55ecc8acd":"area","01a1d6bf-5d7e-720f-96f9-05462aae9618":"bar"}	Місяць	Дохід	{"01a1d6c1-bee1-701a-8422-5ff55ecc8acd":"#1890ff","01a1d6bf-5d7e-720f-96f9-05462aae9618":"#52c41a"}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	30	\N	\N
 \.
 
 
@@ -227,7 +231,10 @@ a8719aea-e82a-40ae-ad28-9ae7806767cf	1111	rest	http://localhost:3001/sales	activ
 2321f9a8-6e98-443d-8532-9cd7c8344a60	Тест 2	rest	http://localhost:3001/users-demographics	active	\N	["category", "count"]	["id"]	a4a90577-c068-43fa-8503-b48a1813df73
 db12621c-479b-4e4b-b90b-d26adcf02cf6	sensors-v1	rest	http://localhost:3001/sensors	active	\N	["time", "temperature", "humidity"]	[]	a4a90577-c068-43fa-8503-b48a1813df73
 01a1d6c1-bee1-701a-8422-5ff55ecc8acd	еуіе	csv	uploads/01a1c490-a8a6-778a-9f81-6f31f8532dfd/01a1d6c1-adca-704a-b0ee-5dd207824f8a.csv	active	2026-11-13 21:13:03.959+00	["Місяць", "Дохід", "Витрати", "Клієнти"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
-01a1d6bf-5d7e-720f-96f9-05462aae9618	екек	rest	http://localhost:3001/sales	active	2026-11-13 21:10:27.924+00	["month", "revenue", "orders"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a1d6bf-5d7e-720f-96f9-05462aae9618	екек	rest	http://localhost:3001/sales	error	2026-11-13 21:10:27.924+00	["month", "revenue", "orders"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a2409f-a75c-70cb-b3cf-c0e8caea8651	Городенка-Таблиця 1	csv	uploads/01a1c490-a8a6-778a-9f81-6f31f8532dfd/01a2409f-9b9f-7505-b199-28cd6b1bb0db.csv	error	2026-12-04 10:35:34.61+00	\N	\N	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a24078-fed2-7695-89cd-c1f04f161ef2	Table	google_sheets	https://docs.google.com/spreadsheets/d/1JBI6Ac5IAmnUBQV4r8hbRnc9etzfNnOR/edit?gid=296583027#gid=296583027	error	2026-12-04 09:53:21.081+00	\N	\N	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a24089-5659-7524-bdc6-2e02d2fb5bd0	1111222	google_sheets	https://docs.google.com/spreadsheets/d/1JBI6Ac5IAmnUBQV4r8hbRnc9etzfNnOR/edit?gid=296583027#gid=296583027	error	2026-12-04 10:17:59.402+00	\N	\N	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 \.
 
 
@@ -342,5 +349,5 @@ REVOKE USAGE ON SCHEMA public FROM PUBLIC;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict skua7exHvGcIBpPWnrVCuQCKouDkHsiNekbspU3zXIEdHQY1EUWfOLrEIqfs5V1
+\unrestrict TgzPjT7WONfFW7XsalnPXlRr2aQo549AVunhNfqdfzmNN1hQYLukehd70Mapogq
 

@@ -9,7 +9,11 @@ import { isUUID } from 'class-validator';
 import { v7 as uuidv7 } from 'uuid';
 import { ChartEntity } from './chart.entity';
 
-export type ChartInput = Partial<ChartEntity> & { sourceId?: string };
+export type ChartInput = Omit<Partial<ChartEntity>, 'minLimit' | 'maxLimit'> & {
+  sourceId?: string;
+  minLimit?: unknown;
+  maxLimit?: unknown;
+};
 
 @Injectable()
 export class ChartsService {
@@ -17,6 +21,12 @@ export class ChartsService {
     @InjectRepository(ChartEntity)
     private readonly chartsRepository: Repository<ChartEntity>,
   ) {}
+
+  private parseLimit(value: unknown): number | null {
+    if (value === null || value === undefined || value === '') return null;
+    const num = Number(value);
+    return Number.isFinite(num) ? num : null;
+  }
 
   private normalizeSourceIds(payload: ChartInput, chartType?: string): string[] {
     let ids: string[] = [];
@@ -89,6 +99,8 @@ export class ChartsService {
       color: payload.color ?? '#1890ff',
       organizationId: organizationId, // Прив'язка до організації
       refreshInterval: payload.refreshInterval ?? null,
+      minLimit: this.parseLimit(payload.minLimit),
+      maxLimit: this.parseLimit(payload.maxLimit),
     });
 
     const saved = await this.chartsRepository.save(entity);
@@ -119,6 +131,8 @@ export class ChartsService {
     if (payload.yAxisField !== undefined) existing.yAxisField = payload.yAxisField;
     if (payload.color !== undefined) existing.color = payload.color;
     if (payload.refreshInterval !== undefined) existing.refreshInterval = payload.refreshInterval;
+    if (payload.minLimit !== undefined) existing.minLimit = this.parseLimit(payload.minLimit);
+    if (payload.maxLimit !== undefined) existing.maxLimit = this.parseLimit(payload.maxLimit);
 
     const saved = await this.chartsRepository.save(existing);
     return this.formatChartResponse(saved);
