@@ -38,4 +38,10 @@ export class ChartEntity {
 
   @Column({ name: 'refresh_interval', type: 'int', nullable: true })
   refreshInterval: number | null;
+
+  @Column({ name: 'min_limit', type: 'double precision', nullable: true })
+  minLimit: number | null;
+
+  @Column({ name: 'max_limit', type: 'double precision', nullable: true })
+  maxLimit: number | null;
 }

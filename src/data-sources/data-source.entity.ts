@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
-export type DataSourceType = 'rest' | 'csv';
+export type DataSourceType = 'rest' | 'csv' | 'google_sheets';
 export type DataSourceStatus = 'active' | 'error' | 'pending';
 
 @Entity('data_sources')
