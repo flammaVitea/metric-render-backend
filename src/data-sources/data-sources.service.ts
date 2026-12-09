@@ -259,5 +259,24 @@ export class DataSourcesService {
     throw new BadRequestException('Невідомий тип джерела даних');
   }
 
+  async getPublicSourceData(id: string): Promise<any[]> {
+    const source = await this.findOne(id);
+
+    if (source.type === 'google_sheets') {
+      if (!source.urlOrPath) {
+        throw new BadRequestException('Посилання на Google Таблицю порожнє');
+      }
+      return this.readGoogleSheetData(source.urlOrPath);
+    }
+
+    if (source.type === 'csv') {
+      if (!source.urlOrPath) {
+        throw new BadRequestException('Шлях до CSV файлу порожній');
+      }
+      return this.readCsvData(source.urlOrPath);
+    }
+
+    return [];
+  }
 
 }

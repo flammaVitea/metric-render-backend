@@ -74,6 +74,17 @@ export class ChartsService {
     return this.formatChartResponse(chart);
   }
 
+  async findPublicOne(id: string) {
+    if (!isUUID(id, 'all')) {
+      throw new BadRequestException('ID графіка має бути валідним UUID');
+    }
+    const chart = await this.chartsRepository.findOne({ where: { id } });
+    if (!chart) {
+      throw new NotFoundException(`Графік з id "${id}" не знайдено`);
+    }
+    return this.formatChartResponse(chart);
+  }
+
   // Створення залишається майже без змін, бо ви вже передавали organizationId
   async create(payload: ChartInput, organizationId: string) {
     const id = payload.id ?? uuidv7();

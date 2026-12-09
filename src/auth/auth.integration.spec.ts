@@ -3,7 +3,6 @@ import { TypeOrmModule, getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserEntity } from '../users/user.entity';
 import { AuditLogEntity } from './audit-log.entity';
-import { describe } from 'node:test';
 
 describe('Backend + Database Integration Tests', () => {
   let module: TestingModule;

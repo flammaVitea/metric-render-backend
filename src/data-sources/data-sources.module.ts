@@ -8,5 +8,6 @@ import { DataSourcesService } from './data-sources.service';
   imports: [TypeOrmModule.forFeature([DataSourceEntity])],
   controllers: [DataSourcesController],
   providers: [DataSourcesService],
+  exports: [DataSourcesService],
 })
 export class DataSourcesModule {}
