@@ -24,6 +24,9 @@ export class DashboardEntity {
   })
   chartsOrder: Record<string, string[]>;
 
+  @Column({ name: 'dashboard_order', type: 'int', default: 0 })
+  dashboardOrder: number;
+
   @Column({ name: 'organization_id', type: 'uuid' })
   organizationId: string;
 }

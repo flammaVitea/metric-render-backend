@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DashboardEntity } from './dashboard.entity';
+import type { DashboardUpdateDto } from './dashboard.dto';
 import { DashboardsService } from './dashboards.service';
 
 // Зверніть увагу: ми залишаємо тільки JwtAuthGuard, щоб всі ролі (навіть Менеджер) мали доступ
@@ -43,7 +44,7 @@ export class DashboardsController {
   @Patch(':id')
   async patch(
     @Param('id') id: string,
-    @Body() body: Partial<DashboardEntity>,
+    @Body() body: DashboardUpdateDto,
     @Req() req: any,
   ) {
     return this.dashboardsService.update(id, body, req.user.orgId);
@@ -66,7 +67,7 @@ export class DashboardsController {
   @Put(':id')
   async update(
     @Param('id') id: string,
-    @Body() body: Partial<DashboardEntity>,
+    @Body() body: DashboardUpdateDto,
     @Req() req: any,
   ) {
     return this.dashboardsService.update(id, body, req.user.orgId);

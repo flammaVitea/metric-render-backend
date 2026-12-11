@@ -15,6 +15,20 @@ export class ChartEntity {
   })
   sourceIds: string[];
 
+  @Column({
+    name: 'source_names',
+    type: 'jsonb',
+    default: () => "'{}'::jsonb",
+  })
+  sourceNames: Record<string, string>;
+
+  @Column({
+    name: 'source_y_fields',
+    type: 'jsonb',
+    default: () => "'{}'::jsonb",
+  })
+  sourceYFields: Record<string, string>;
+
   @Column({ type: 'text', nullable: true })
   section: string | null;
 

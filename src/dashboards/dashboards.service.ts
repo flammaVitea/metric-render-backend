@@ -24,7 +24,10 @@ export class DashboardsService {
   ) {}
 
   async findAll(orgId: string): Promise<DashboardEntity[]> {
-    return this.dashboardsRepository.find({ where: { organizationId: orgId } });
+    return this.dashboardsRepository.find({
+      where: { organizationId: orgId },
+      order: { dashboardOrder: 'ASC', id: 'ASC' },
+    });
   }
 
   async updateSectionLayout(
@@ -63,6 +66,7 @@ export class DashboardsService {
     const entity = this.dashboardsRepository.create({
       id,
       name: payload.name ?? 'Новий дашборд',
+      dashboardOrder: payload.dashboardOrder ?? 0,
       sectionOrder: Array.isArray(payload.sectionOrder)
         ? payload.sectionOrder
         : [],
@@ -80,6 +84,9 @@ export class DashboardsService {
     const existing = await this.findOne(id, userId);
 
     if (payload.name !== undefined) existing.name = payload.name;
+    if (payload.dashboardOrder !== undefined) {
+      existing.dashboardOrder = payload.dashboardOrder;
+    }
     if (payload.sectionOrder !== undefined) existing.sectionOrder = payload.sectionOrder;
     if (payload.chartsOrder !== undefined) existing.chartsOrder = payload.chartsOrder;
 

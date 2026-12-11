@@ -9,8 +9,13 @@ import { isUUID } from 'class-validator';
 import { v7 as uuidv7 } from 'uuid';
 import { ChartEntity } from './chart.entity';
 
-export type ChartInput = Omit<Partial<ChartEntity>, 'minLimit' | 'maxLimit'> & {
+export type ChartInput = Omit<
+  Partial<ChartEntity>,
+  'minLimit' | 'maxLimit' | 'sourceNames' | 'sourceYFields'
+> & {
   sourceId?: string;
+  sourceNames?: Record<string, string>;
+  sourceYFields?: Record<string, string>;
   minLimit?: unknown;
   maxLimit?: unknown;
 };
@@ -26,6 +31,30 @@ export class ChartsService {
     if (value === null || value === undefined || value === '') return null;
     const num = Number(value);
     return Number.isFinite(num) ? num : null;
+  }
+
+  private normalizeStringMap(
+    value: unknown,
+    fieldName: string,
+  ): Record<string, string> {
+    if (value === undefined) return {};
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+      throw new BadRequestException(`${fieldName} має бути об'єктом рядків`);
+    }
+    const entries = Object.entries(value);
+    if (entries.some(([, item]) => typeof item !== 'string')) {
+      throw new BadRequestException(`${fieldName} має бути об'єктом рядків`);
+    }
+    return Object.fromEntries(entries);
+  }
+
+  private isStringMap(value: unknown): value is Record<string, string> {
+    return (
+      value !== null &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      Object.values(value).every((item) => typeof item === 'string')
+    );
   }
 
   private normalizeSourceIds(payload: ChartInput, chartType?: string): string[] {
@@ -49,6 +78,10 @@ export class ChartsService {
     return {
       ...chart,
       sourceIds: Array.isArray(chart.sourceIds) ? chart.sourceIds : [],
+      sourceNames: this.isStringMap(chart.sourceNames) ? chart.sourceNames : {},
+      sourceYFields: this.isStringMap(chart.sourceYFields)
+        ? chart.sourceYFields
+        : {},
       sourceId:
         Array.isArray(chart.sourceIds) && chart.sourceIds.length > 0
           ? chart.sourceIds[0]
@@ -91,6 +124,14 @@ export class ChartsService {
       id,
       dashboardId: payload.dashboardId!,
       sourceIds,
+      sourceNames: this.normalizeStringMap(
+        payload.sourceNames,
+        'sourceNames',
+      ),
+      sourceYFields: this.normalizeStringMap(
+        payload.sourceYFields,
+        'sourceYFields',
+      ),
       section: payload.section ?? null,
       title: payload.title ?? 'Новий графік',
       type,
@@ -122,6 +163,19 @@ export class ChartsService {
       existing.sourceIds = this.normalizeSourceIds(payload, nextType);
     } else if (nextType === 'pie' && existing.sourceIds.length > 1) {
       existing.sourceIds = [existing.sourceIds[0]];
+    }
+
+    if (payload.sourceNames !== undefined) {
+      existing.sourceNames = this.normalizeStringMap(
+        payload.sourceNames,
+        'sourceNames',
+      );
+    }
+    if (payload.sourceYFields !== undefined) {
+      existing.sourceYFields = this.normalizeStringMap(
+        payload.sourceYFields,
+        'sourceYFields',
+      );
     }
 
     if (payload.section !== undefined) existing.section = payload.section;
