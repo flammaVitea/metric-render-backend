@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict TgzPjT7WONfFW7XsalnPXlRr2aQo549AVunhNfqdfzmNN1hQYLukehd70Mapogq
+\restrict I7yLIErnAUA1bqb5bR6BTwfifWgyWecJNQYdBeigPXggOhL6cFfjzPUepFmVovO
 
 -- Dumped from database version 16.15 (Debian 16.15-1.pgdg13+2)
 -- Dumped by pg_dump version 16.15 (Debian 16.15-1.pgdg13+2)
@@ -86,7 +86,9 @@ CREATE TABLE public.charts (
     organization_id uuid NOT NULL,
     refresh_interval integer,
     min_limit double precision,
-    max_limit double precision
+    max_limit double precision,
+    source_names jsonb DEFAULT '{}'::jsonb NOT NULL,
+    source_y_fields jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 
@@ -101,7 +103,8 @@ CREATE TABLE public.dashboards (
     name text NOT NULL,
     section_order jsonb DEFAULT '[]'::jsonb NOT NULL,
     organization_id uuid NOT NULL,
-    charts_order jsonb DEFAULT '{}'::jsonb
+    charts_order jsonb DEFAULT '{}'::jsonb,
+    dashboard_order integer DEFAULT 0 NOT NULL
 );
 
 
@@ -194,6 +197,10 @@ f98905fb-e09e-472d-bbe0-70b44b89da62	admin-9@example.com	FAILED	::1	2026-11-15 2
 42f166d6-c64d-4a0f-8333-13cf07a4b815	admin-9@example.com	LOCKED_OUT	::1	2026-11-15 21:30:30.927216+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 8c0fc731-28fb-4336-8d43-87fbb2052e93	admin-user-1@example.com	SUCCESS	::1	2026-12-04 07:56:53.591205+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 86f73c26-798d-4776-9018-6e4cd99ee2a5	admin-user-1@example.com	SUCCESS	::1	2026-12-04 08:11:23.267755+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+85fad489-0018-4412-ae30-29b486681871	admin-user-1@example.com	SUCCESS	::1	2026-12-11 06:51:33.176658+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+3ef0d40a-9e19-449e-af42-288027c94c70	admin-user-1@example.com	SUCCESS	::1	2026-12-11 12:29:04.86924+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+56b036b9-027e-4fc6-81c2-900835aeff3d	admin-user-1@example.com	SUCCESS	::1	2026-12-11 14:27:48.433613+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+beda8c55-5f5b-43c3-a540-9a7fc9706a44	admin-user-1@example.com	SUCCESS	::1	2026-12-11 14:36:56.460593+00	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 \.
 
 
@@ -201,9 +208,10 @@ f98905fb-e09e-472d-bbe0-70b44b89da62	admin-9@example.com	FAILED	::1	2026-11-15 2
 -- Data for Name: charts; Type: TABLE DATA; Schema: public; Owner: admin
 --
 
-COPY public.charts (id, dashboard_id, source_ids, section, title, type, x_axis_field, y_axis_field, color, organization_id, refresh_interval, min_limit, max_limit) FROM stdin;
-01a1d6c0-881e-77a3-b7c7-4b78f1a1a713	01a1c49f-f7d9-7618-b2cb-d287dd0cc028	["01a1d6bf-5d7e-720f-96f9-05462aae9618"]	Загальний	Новий графік	pie	month	revenue	{"01a1d6bf-5d7e-720f-96f9-05462aae9618":"#1890ff"}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	10	\N	\N
-01a1d6c3-7194-7306-8505-3e4d4624ddd2	01a1c49f-f7d9-7618-b2cb-d287dd0cc028	["01a1d6c1-bee1-701a-8422-5ff55ecc8acd"]	Загальний	Новий графік	{"01a1d6c1-bee1-701a-8422-5ff55ecc8acd":"area","01a1d6bf-5d7e-720f-96f9-05462aae9618":"bar"}	Місяць	Дохід	{"01a1d6c1-bee1-701a-8422-5ff55ecc8acd":"#1890ff","01a1d6bf-5d7e-720f-96f9-05462aae9618":"#52c41a"}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	30	\N	\N
+COPY public.charts (id, dashboard_id, source_ids, section, title, type, x_axis_field, y_axis_field, color, organization_id, refresh_interval, min_limit, max_limit, source_names, source_y_fields) FROM stdin;
+01a2654a-4815-77ba-ae62-5e312146692c	01a2654a-480e-7123-abcb-d0ac17f5d511	["01a26541-dc56-73cc-957a-3ad4625d889a"]	Загальний	Середній бал за групами	{"01a26541-dc56-73cc-957a-3ad4625d889a":"bar"}	група	середнійБал	{"01a26541-dc56-73cc-957a-3ad4625d889a":"#0a59a3"}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	10	\N	\N	{"01a26541-dc56-73cc-957a-3ad4625d889a": "Середній бал"}	{"01a26541-dc56-73cc-957a-3ad4625d889a": "середнійБал"}
+01a26563-9bc0-73d4-876e-4eb4dff8b387	01a2654a-480e-7123-abcb-d0ac17f5d511	["01a26547-6161-75e7-be5f-aeabc0adfcb8"]	Загальний	Середній бал за предметами	{"01a26547-f556-70e9-9d09-7d9306fa70d9":"bar","01a26541-dc56-73cc-957a-3ad4625d889a":"bar","01a26547-6161-75e7-be5f-aeabc0adfcb8":"scatter","__sourceNames":{"01a26547-6161-75e7-be5f-aeabc0adfcb8":"Середній бал"},"__sourceYFields":{"01a26547-6161-75e7-be5f-aeabc0adfcb8":"середнійБал"}}	предмет	середнійБал	{"01a26547-f556-70e9-9d09-7d9306fa70d9":"#1890ff","01a26541-dc56-73cc-957a-3ad4625d889a":"#52c41a","01a26547-6161-75e7-be5f-aeabc0adfcb8":"#1890ff","__sourceNames":{"01a26547-6161-75e7-be5f-aeabc0adfcb8":"Середній бал"}}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	60	\N	\N	{"01a26547-6161-75e7-be5f-aeabc0adfcb8": "Середній бал"}	{"01a26547-6161-75e7-be5f-aeabc0adfcb8": "середнійБал"}
+01a2656c-2132-7690-acff-d62c5bec760d	01a2654a-480e-7123-abcb-d0ac17f5d511	["01a26547-f556-70e9-9d09-7d9306fa70d9"]	Загальний	Відсутність студентів	{"01a26547-f556-70e9-9d09-7d9306fa70d9":"bar","__sourceNames":{"01a26547-f556-70e9-9d09-7d9306fa70d9":"не було на парі"},"__sourceYFields":{"01a26547-f556-70e9-9d09-7d9306fa70d9":"відвідуваність"}}	група	середнійБал	{"01a26547-f556-70e9-9d09-7d9306fa70d9":"#1890ff","__sourceNames":{"01a26547-f556-70e9-9d09-7d9306fa70d9":"не було на парі"}}	01a1c490-a8a6-778a-9f81-6f31f8532dfd	10	\N	\N	{"01a26547-f556-70e9-9d09-7d9306fa70d9": "не було на парі"}	{"01a26547-f556-70e9-9d09-7d9306fa70d9": "відвідуваність"}
 \.
 
 
@@ -211,10 +219,11 @@ COPY public.charts (id, dashboard_id, source_ids, section, title, type, x_axis_f
 -- Data for Name: dashboards; Type: TABLE DATA; Schema: public; Owner: admin
 --
 
-COPY public.dashboards (id, name, section_order, organization_id, charts_order) FROM stdin;
-6006f024-8c2a-4eee-bc8c-acac72b1cf25	1	[]	6766ad29-3f03-4254-aeaf-bda270144020	{}
-5b5e0373-3c7c-46cb-a29f-5765c1c253f9	Test	["Загальний", "Test"]	6766ad29-3f03-4254-aeaf-bda270144025	{"Загальний": [{"id": "27f3651b-ab2a-486f-8322-38a5ebd0a145", "span": 12}, {"id": "dec1b528-704b-49f3-9a43-346048f4f556", "span": 12}, {"id": "b4ae9fed-acff-4380-8175-9d843415ce47", "span": 24}, {"id": "30cac6df-43dc-47a7-ba97-ebcbf0644ab7", "span": 12}, {"id": "168718d1-3e0d-4236-8fb6-210097ebd0b8", "span": 12}]}
-01a1c49f-f7d9-7618-b2cb-d287dd0cc028	Тест	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd	{"Загальний": [{"id": "01a1d630-e9b3-70b1-9842-efa017a7d46a", "span": 24}, {"id": "01a1d04b-2a23-73de-a2e6-8e1d6c9fc545", "span": 12}, {"id": "01a1cfe5-d4c8-75a1-8335-f026045a8005", "span": 12}, {"id": "01a1d19b-2e0e-703a-a16c-b54c1a4f309b", "span": 24}]}
+COPY public.dashboards (id, name, section_order, organization_id, charts_order, dashboard_order) FROM stdin;
+6006f024-8c2a-4eee-bc8c-acac72b1cf25	1	[]	6766ad29-3f03-4254-aeaf-bda270144020	{}	0
+5b5e0373-3c7c-46cb-a29f-5765c1c253f9	Test	["Загальний", "Test"]	6766ad29-3f03-4254-aeaf-bda270144025	{"Загальний": [{"id": "27f3651b-ab2a-486f-8322-38a5ebd0a145", "span": 12}, {"id": "dec1b528-704b-49f3-9a43-346048f4f556", "span": 12}, {"id": "b4ae9fed-acff-4380-8175-9d843415ce47", "span": 24}, {"id": "30cac6df-43dc-47a7-ba97-ebcbf0644ab7", "span": 12}, {"id": "168718d1-3e0d-4236-8fb6-210097ebd0b8", "span": 12}]}	0
+01a1c49f-f7d9-7618-b2cb-d287dd0cc028	Тест	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd	{"Загальний": [{"id": "01a1d630-e9b3-70b1-9842-efa017a7d46a", "span": 24}, {"id": "01a1d04b-2a23-73de-a2e6-8e1d6c9fc545", "span": 12}, {"id": "01a1cfe5-d4c8-75a1-8335-f026045a8005", "span": 12}, {"id": "01a1d19b-2e0e-703a-a16c-b54c1a4f309b", "span": 24}]}	0
+01a2654a-480e-7123-abcb-d0ac17f5d511	Студенти	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd	{"Загальний": [{"id": "01a2654a-4815-77ba-ae62-5e312146692c", "span": 24}, {"id": "01a26563-9bc0-73d4-876e-4eb4dff8b387", "span": 12}, {"id": "01a2656c-2132-7690-acff-d62c5bec760d", "span": 12}]}	0
 \.
 
 
@@ -230,11 +239,10 @@ a8719aea-e82a-40ae-ad28-9ae7806767cf	1111	rest	http://localhost:3001/sales	activ
 01a1c4bc-aff0-7106-a95d-461227078c93	Sales	rest	http://localhost:3002/sales	active	2026-11-10 09:14:22.569+00	["orders"]	["month", "revenue"]	01a1c490-a8ff-747f-9ef3-a0ce7d22151e
 2321f9a8-6e98-443d-8532-9cd7c8344a60	Тест 2	rest	http://localhost:3001/users-demographics	active	\N	["category", "count"]	["id"]	a4a90577-c068-43fa-8503-b48a1813df73
 db12621c-479b-4e4b-b90b-d26adcf02cf6	sensors-v1	rest	http://localhost:3001/sensors	active	\N	["time", "temperature", "humidity"]	[]	a4a90577-c068-43fa-8503-b48a1813df73
-01a1d6c1-bee1-701a-8422-5ff55ecc8acd	еуіе	csv	uploads/01a1c490-a8a6-778a-9f81-6f31f8532dfd/01a1d6c1-adca-704a-b0ee-5dd207824f8a.csv	active	2026-11-13 21:13:03.959+00	["Місяць", "Дохід", "Витрати", "Клієнти"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
-01a1d6bf-5d7e-720f-96f9-05462aae9618	екек	rest	http://localhost:3001/sales	error	2026-11-13 21:10:27.924+00	["month", "revenue", "orders"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
-01a2409f-a75c-70cb-b3cf-c0e8caea8651	Городенка-Таблиця 1	csv	uploads/01a1c490-a8a6-778a-9f81-6f31f8532dfd/01a2409f-9b9f-7505-b199-28cd6b1bb0db.csv	error	2026-12-04 10:35:34.61+00	\N	\N	01a1c490-a8a6-778a-9f81-6f31f8532dfd
-01a24078-fed2-7695-89cd-c1f04f161ef2	Table	google_sheets	https://docs.google.com/spreadsheets/d/1JBI6Ac5IAmnUBQV4r8hbRnc9etzfNnOR/edit?gid=296583027#gid=296583027	error	2026-12-04 09:53:21.081+00	\N	\N	01a1c490-a8a6-778a-9f81-6f31f8532dfd
-01a24089-5659-7524-bdc6-2e02d2fb5bd0	1111222	google_sheets	https://docs.google.com/spreadsheets/d/1JBI6Ac5IAmnUBQV4r8hbRnc9etzfNnOR/edit?gid=296583027#gid=296583027	error	2026-12-04 10:17:59.402+00	\N	\N	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a26547-f556-70e9-9d09-7d9306fa70d9	performance-attendance	rest	http://localhost:3003/performance-attendance	active	2026-12-11 13:25:59.757+00	["група", "середнійБал", "відвідуваність"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a26547-9893-7647-bbf6-c4171c0cc215	scholarships	rest	http://localhost:3003/scholarships	active	2026-12-11 13:25:20.651+00	["категорія", "студентів"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a26547-6161-75e7-be5f-aeabc0adfcb8	subject-performance	rest	http://localhost:3003/subject-performance	active	2026-12-11 13:25:06.521+00	["предмет", "середнійБал", "найвищийБал", "найнижчийБал", "здавали"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
+01a26541-dc56-73cc-957a-3ad4625d889a	group-performance	rest	  http://localhost:3003/group-performance	active	2026-12-11 13:24:47.731+00	["група", "студентів", "середнійБал", "відвідуваність", "середняКількістьКредитів", "академічнаЗаборгованість"]	[]	01a1c490-a8a6-778a-9f81-6f31f8532dfd
 \.
 
 
@@ -349,5 +357,5 @@ REVOKE USAGE ON SCHEMA public FROM PUBLIC;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict TgzPjT7WONfFW7XsalnPXlRr2aQo549AVunhNfqdfzmNN1hQYLukehd70Mapogq
+\unrestrict I7yLIErnAUA1bqb5bR6BTwfifWgyWecJNQYdBeigPXggOhL6cFfjzPUepFmVovO
 
